@@ -704,7 +704,7 @@ p, .modal-desc, .modal-features { font-size: 1.02rem; color: #1e293b; font-weigh
   .cart-drawer { width: 100% !important; max-width: 100vw !important; }
 }
 
-/* === FLOATING WHATSAPP BUTTON === */
+/* === SMART WHATSAPP PRODUCT ASSISTANT WIDGET === */
 .wa-float {
   position: fixed;
   bottom: 22px;
@@ -714,20 +714,292 @@ p, .modal-desc, .modal-features { font-size: 1.02rem; color: #1e293b; font-weigh
   color: #ffffff;
   width: 56px;
   height: 56px;
+  border: none;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: 0 6px 20px rgba(37, 211, 102, 0.45);
   text-decoration: none;
+  cursor: pointer;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 .wa-float:hover {
   transform: scale(1.08) translateY(-2px);
   box-shadow: 0 10px 26px rgba(37, 211, 102, 0.55);
 }
+.wa-float-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+}
+.wa-widget-box {
+  position: fixed;
+  bottom: 88px;
+  right: 22px;
+  width: 365px;
+  max-width: calc(100vw - 24px);
+  max-height: 78vh;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+  z-index: 995;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: waSlideUp 0.22s ease;
+}
+.wa-widget-box[hidden] { display: none !important; }
+@keyframes waSlideUp {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.wa-widget-head {
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+  color: #ffffff;
+  padding: 13px 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.wa-widget-head-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wa-widget-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #25D366;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+}
+.wa-widget-avatar::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #4ade80;
+  border: 2px solid #0f172a;
+}
+.wa-widget-head b {
+  display: block;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.wa-widget-head small {
+  display: block;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+.wa-widget-close {
+  background: rgba(255, 255, 255, 0.14);
+  border: none;
+  color: #ffffff;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wa-widget-close:hover { background: rgba(255, 255, 255, 0.25); }
+.wa-widget-greeting {
+  background: #f0fdf4;
+  border-bottom: 1px solid #dcfce7;
+  padding: 9px 14px;
+  font-size: 12px;
+  color: #14532d;
+  line-height: 1.4;
+}
+.wa-widget-controls {
+  padding: 10px 12px 6px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wa-widget-search {
+  width: 100%;
+  padding: 8px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-family: inherit;
+  background: #ffffff;
+  color: #0f172a;
+}
+.wa-widget-search:focus {
+  outline: none;
+  border-color: #25D366;
+}
+.wa-widget-cats {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+.wa-cat-chip {
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s ease;
+}
+.wa-cat-chip:hover { border-color: #25D366; color: #15803d; }
+.wa-cat-chip.active {
+  background: #15803d;
+  border-color: #15803d;
+  color: #ffffff;
+}
+.wa-widget-list {
+  padding: 10px 12px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  background: #f1f5f9;
+}
+.wa-item-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 9px 10px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+.wa-item-img {
+  width: 50px;
+  height: 50px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+.wa-item-body {
+  flex: 1;
+  min-width: 0;
+}
+.wa-item-cat {
+  font-size: 10px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+}
+.wa-item-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wa-item-spec {
+  font-size: 11px;
+  color: #475569;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wa-item-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 5px;
+}
+.wa-item-price {
+  font-size: 13px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.wa-item-actions {
+  display: flex;
+  gap: 5px;
+}
+.wa-btn-detail {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+.wa-btn-detail:hover { background: #e2e8f0; }
+.wa-btn-chat {
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: #25D366;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.wa-btn-chat:hover { background: #16a34a; }
+.wa-widget-foot {
+  padding: 9px 12px;
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+}
+.wa-direct-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.wa-direct-btn:hover { background: #1e293b; }
 @media (max-width: 768px) {
   .wa-float { bottom: 16px; right: 16px; width: 52px; height: 52px; }
+  .wa-widget-box { bottom: 76px; right: 12px; left: 12px; width: auto; max-width: none; }
 }
 </style>
 </head>
@@ -1231,7 +1503,7 @@ p, .modal-desc, .modal-features { font-size: 1.02rem; color: #1e293b; font-weigh
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="supabase-config.js" defer></script>
 <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
-<script src="app.js?v=13" defer></script>
+<script src="app.js?v=15" defer></script>
 
 <!-- Script for Promo Video Player, Offer/Website Enquiry & Automatic Razorpay EMI Widget -->
 <script>
@@ -1515,19 +1787,54 @@ p, .modal-desc, .modal-features { font-size: 1.02rem; color: #1e293b; font-weigh
         <div class="modal-badges" id="modalBadges"></div>
         <div class="modal-desc" id="modalDesc"></div>
         <ul class="modal-features" id="modalFeatures"></ul>
-        <div class="modal-actions">
+        <div class="modal-actions" style="display:flex; flex-direction:column; gap:10px;">
           <button class="button primary" id="modalAddToCart">Add to Cart <span>+</span></button>
+          <a class="button secondary" id="modalWhatsAppBtn" href="https://wa.me/918400702268" target="_blank" rel="noopener" style="width:100%; justify-content:center; padding:13px 16px; font-size:15px; background:#ecfdf5; color:#15803d; border:1.5px solid #86efac; font-weight:700; text-decoration:none; display:flex; align-items:center; gap:8px;">
+            <span>💬</span> Ask on WhatsApp
+          </a>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- FLOATING WHATSAPP CHAT BUTTON -->
-<a class="wa-float" href="https://wa.me/918400702268?text=Hi%20Hexa%20Computronics,%20mujhe%20product%20ya%20website%20ke%20baare%20mein%20jaanna%20hai." target="_blank" rel="noopener" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
+<!-- SMART WHATSAPP PRODUCT ASSISTANT WIDGET -->
+<div class="wa-widget-box" id="waWidgetBox" role="dialog" aria-label="Hexa WhatsApp Product Assistant" hidden>
+  <div class="wa-widget-head">
+    <div class="wa-widget-head-info">
+      <div class="wa-widget-avatar">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="#ffffff">
+          <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.828 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.344-1.766-.656-3.109-1.344-5.141-4.5-5.297-4.703-.156-.203-1.266-1.688-1.266-3.219 0-1.531.797-2.281 1.078-2.594.281-.312.625-.391.828-.391.203 0 .422.016.609.016.188 0 .453-.078.703.531.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.156.344-.312.516-.156.172-.328.391-.469.531-.156.156-.312.328-.141.625.172.297.766 1.266 1.656 2.047 1.141 1.016 2.094 1.328 2.406 1.484.312.156.484.125.672-.078.188-.203.781-.906.984-1.219.203-.312.406-.266.688-.156.281.109 1.781.844 2.094 1 .312.156.516.234.594.359.078.125.078.734-.172 1.438z"/>
+        </svg>
+      </div>
+      <div>
+        <b>Hexa Product Assistant</b>
+        <small>Select a product to check price &amp; chat on WhatsApp</small>
+      </div>
+    </div>
+    <button type="button" class="wa-widget-close" id="waWidgetClose" aria-label="Close WhatsApp Assistant">&times;</button>
+  </div>
+  <div class="wa-widget-greeting">
+    👋 Namaste! Neeche category chunein ya product search karein — details aur price ke saath seedha WhatsApp par enquiry bhejein:
+  </div>
+  <div class="wa-widget-controls">
+    <input type="search" id="waWidgetSearch" class="wa-widget-search" placeholder="Search laptop, CCTV, printer, router...">
+    <div class="wa-widget-cats" id="waWidgetCats"></div>
+  </div>
+  <div class="wa-widget-list" id="waWidgetList"></div>
+  <div class="wa-widget-foot">
+    <a class="wa-direct-btn" href="https://wa.me/918400702268?text=Hi%20Hexa%20Computronics,%20mujhe%20product%20ya%20IT%20service%20ke%20baare%20mein%20jaanna%20hai." target="_blank" rel="noopener">
+      Chat Directly on WhatsApp (General Enquiry) ↗
+    </a>
+  </div>
+</div>
+
+<!-- FLOATING WHATSAPP TRIGGER BUTTON -->
+<button type="button" class="wa-float" id="waFloatBtn" aria-label="Open WhatsApp Product Assistant" title="Product Price &amp; WhatsApp Enquiry">
+  <span class="wa-float-badge">1</span>
   <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="#ffffff">
     <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.828 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.344-1.766-.656-3.109-1.344-5.141-4.5-5.297-4.703-.156-.203-1.266-1.688-1.266-3.219 0-1.531.797-2.281 1.078-2.594.281-.312.625-.391.828-.391.203 0 .422.016.609.016.188 0 .453-.078.703.531.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.156.344-.312.516-.156.172-.328.391-.469.531-.156.156-.312.328-.141.625.172.297.766 1.266 1.656 2.047 1.141 1.016 2.094 1.328 2.406 1.484.312.156.484.125.672-.078.188-.203.781-.906.984-1.219.203-.312.406-.266.688-.156.281.109 1.781.844 2.094 1 .312.156.516.234.594.359.078.125.078.734-.172 1.438z"/>
   </svg>
-</a>
+</button>
 </body>
 </html>
