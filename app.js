@@ -128,6 +128,7 @@ function calculateCartTotals() {
 
 function renderProducts() {
   updateCategoryCounts();
+  if (window.refreshWaWidget) window.refreshWaWidget();
 
   const query = ($('#productSearch')?.value || '').trim().toLowerCase();
   let list = products.filter(p =>
@@ -265,6 +266,8 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     closeCart();
     if (!$('#productModal')?.hidden) closeProductModal();
+    const waBox = document.getElementById('waWidgetBox');
+    if (waBox && !waBox.hidden) waBox.hidden = true;
   }
 });
 $('#cPin')?.addEventListener('input', renderCart);
@@ -653,6 +656,16 @@ loadSupabaseProducts();
 renderProducts();
 renderCart();
 
+// HELPER: BUILD PRE-FILLED WHATSAPP URL FOR ANY PRODUCT
+function buildProductWhatsAppUrl(item) {
+  const shipLabel = item.freeShipping
+    ? 'Free Shipping'
+    : `+ ${money(Number(item.shipping) > 0 ? item.shipping : SHIPPING_CONFIG.DEFAULT_PRODUCT_SHIPPING)} Shipping`;
+  const specText = item.spec ? `\n*Specs:* ${item.spec}` : '';
+  const text = `Hello Hexa Computronics, I want to enquire about this product:\n\n*Product:* ${item.name}\n*Category:* ${item.cat}\n*Price:* ${money(item.price)} (${shipLabel})${specText}\n\nPlease share availability and best offer.`;
+  return 'https://wa.me/918400702268?text=' + encodeURIComponent(text);
+}
+
 // CAROUSEL & MODAL SCRIPT (Zero Extra DB Calls — Opens Instantly)
 let currentImageIndex = 0;
 let productImages = [];
@@ -696,6 +709,11 @@ window.openProductModal = function (id) {
     addToCart(item.id);
     closeProductModal();
   };
+
+  const modalWaBtn = $('#modalWhatsAppBtn');
+  if (modalWaBtn) {
+    modalWaBtn.href = buildProductWhatsAppUrl(item);
+  }
 
   const thumbsContainer = $('#modalThumbnails');
   let thumbsHtml = productImages.map((img, idx) =>
@@ -746,6 +764,105 @@ window.showVideo = function () {
   document.querySelectorAll('.thumb-img').forEach(el => el.classList.remove('active'));
   $('.video-btn-thumb')?.classList.add('active');
 };
+
+// ==========================================
+// SMART WHATSAPP PRODUCT ASSISTANT LOGIC
+// ==========================================
+(function() {
+  let waSelectedCat = 'All';
+
+  function renderWaWidget() {
+    const catsWrap = document.getElementById('waWidgetCats');
+    const listWrap = document.getElementById('waWidgetList');
+    const searchInput = document.getElementById('waWidgetSearch');
+    if (!catsWrap || !listWrap) return;
+
+    const uniqueCats = ['All', ...new Set(products.map(p => p.cat).filter(Boolean))];
+    if (!uniqueCats.includes(waSelectedCat)) waSelectedCat = 'All';
+
+    catsWrap.innerHTML = uniqueCats.map(cat => {
+      const cnt = cat === 'All' ? products.length : products.filter(p => p.cat === cat).length;
+      return `<button type="button" class="wa-cat-chip ${waSelectedCat === cat ? 'active' : ''}" data-wa-cat="${cat}">${cat} (${cnt})</button>`;
+    }).join('');
+
+    const q = (searchInput?.value || '').trim().toLowerCase();
+    const filtered = products.filter(p =>
+      (waSelectedCat === 'All' || p.cat === waSelectedCat) &&
+      (`${p.name} ${p.cat} ${p.spec}`).toLowerCase().includes(q)
+    );
+
+    if (!filtered.length) {
+      listWrap.innerHTML = '<div style="text-align:center; padding:24px 12px; color:#64748b; font-size:12.5px;">Koi matching product nahi mila. Neeche button se direct WhatsApp par poochein!</div>';
+      return;
+    }
+
+    listWrap.innerHTML = filtered.map(p => {
+      const waUrl = buildProductWhatsAppUrl(p);
+      const freeTag = p.freeShipping ? '<span style="color:#15803d; font-size:10px; font-weight:700; margin-left:4px;">· Free Ship</span>' : '';
+      return `
+        <div class="wa-item-card">
+          <img class="wa-item-img" src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='technology-placeholder.svg';">
+          <div class="wa-item-body">
+            <div class="wa-item-cat">${p.cat}</div>
+            <div class="wa-item-name" title="${p.name}">${p.name}</div>
+            <div class="wa-item-spec" title="${p.spec}">${p.spec}</div>
+            <div class="wa-item-bottom">
+              <span class="wa-item-price">${money(p.price)}${freeTag}</span>
+              <div class="wa-item-actions">
+                <button type="button" class="wa-btn-detail" data-wa-detail="${p.id}">Details</button>
+                <a class="wa-btn-chat" href="${waUrl}" target="_blank" rel="noopener">WhatsApp ↗</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.refreshWaWidget = renderWaWidget;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const floatBtn = document.getElementById('waFloatBtn');
+    const box = document.getElementById('waWidgetBox');
+    const closeBtn = document.getElementById('waWidgetClose');
+    const catsWrap = document.getElementById('waWidgetCats');
+    const listWrap = document.getElementById('waWidgetList');
+    const searchInput = document.getElementById('waWidgetSearch');
+
+    floatBtn?.addEventListener('click', () => {
+      if (!box) return;
+      const willOpen = box.hidden;
+      box.hidden = !willOpen;
+      if (willOpen) {
+        const badge = floatBtn.querySelector('.wa-float-badge');
+        if (badge) badge.style.display = 'none';
+        renderWaWidget();
+      }
+    });
+
+    closeBtn?.addEventListener('click', () => {
+      if (box) box.hidden = true;
+    });
+
+    catsWrap?.addEventListener('click', e => {
+      const chip = e.target.closest('[data-wa-cat]');
+      if (!chip) return;
+      waSelectedCat = chip.dataset.waCat;
+      renderWaWidget();
+    });
+
+    searchInput?.addEventListener('input', debounce(renderWaWidget, 120));
+
+    listWrap?.addEventListener('click', e => {
+      const detailBtn = e.target.closest('[data-wa-detail]');
+      if (!detailBtn) return;
+      if (box) box.hidden = true;
+      window.openProductModal(detailBtn.dataset.waDetail);
+    });
+
+    renderWaWidget();
+  });
+})();
 
 document.addEventListener('DOMContentLoaded', () => {
   $('#closeModal')?.addEventListener('click', closeProductModal);
