@@ -100,7 +100,7 @@ html { font-size: 15px !important; scroll-behavior: smooth; overflow-x: clip !im
 body { font-size: 1rem; line-height: 1.6; color: #1e293b; overflow-x: clip !important; max-width: 100vw; }
 img { max-width: 100%; }
 
-/* Top Ticker & Sticky Header (Matches index.html) */
+/* Top Ticker & Sticky Header */
 .announcement-ticker {
   background: linear-gradient(90deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
   color: #f8fafc;
@@ -129,10 +129,35 @@ img { max-width: 100%; }
   padding-top: 8px !important;
   padding-bottom: 8px !important;
 }
+#mainNav { display: flex; align-items: center; gap: 18px; }
 #mainNav a { color: #e2e8f0 !important; }
 #mainNav a:hover, #mainNav a.active-page { color: #ffffff !important; }
 .mobile-menu { color: #ffffff !important; }
 .brand img { height: 42px !important; width: 42px !important; }
+
+.header-cart-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #7e22ce;
+  color: #ffffff;
+  border: 1px solid #a855f7;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.header-cart-btn:hover { background: #6b21a8; }
+.cart-count-pill {
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
 
 /* Breadcrumb */
 .breadcrumb-bar {
@@ -226,7 +251,7 @@ img { max-width: 100%; }
 .refurb-tab.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
 .refurb-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
   gap: 22px;
 }
 .refurb-card {
@@ -240,7 +265,7 @@ img { max-width: 100%; }
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 .refurb-card:hover { transform: translateY(-4px); box-shadow: 0 12px 26px rgba(15, 23, 42, 0.1); }
-.refurb-img-box { position: relative; height: 190px; background: #f8fafc; overflow: hidden; }
+.refurb-img-box { position: relative; height: 200px; background: #f8fafc; overflow: hidden; }
 .refurb-img-box img { width: 100%; height: 100%; object-fit: cover; }
 .refurb-cond-badge {
   position: absolute;
@@ -263,35 +288,202 @@ img { max-width: 100%; }
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 6px;
+  margin-top: auto;
   padding-top: 10px;
   border-top: 1px solid #f1f5f9;
 }
-.refurb-price { font-size: 1.3rem; font-weight: 900; color: #0f172a; }
+.refurb-price-group { display: flex; align-items: baseline; gap: 8px; }
+.refurb-price { font-size: 1.32rem; font-weight: 900; color: #0f172a; }
+.refurb-mrp { font-size: 0.86rem; color: #94a3b8; text-decoration: line-through; font-weight: 600; }
 .refurb-emi { font-size: 11.5px; color: #6d28d9; font-weight: 700; }
-.refurb-actions { display: flex; gap: 8px; margin-top: 10px; }
-.refurb-btn-wa {
-  flex: 1;
+.refurb-actions { display: grid; grid-template-columns: 1.3fr 0.9fr auto; gap: 8px; margin-top: 10px; }
+.refurb-btn-buy {
   text-align: center;
   padding: 10px 12px;
   border-radius: 9px;
-  background: #25D366;
+  background: #7e22ce;
   color: #ffffff;
-  font-weight: 700;
+  border: none;
+  font-weight: 800;
   font-size: 13px;
-  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s ease;
 }
-.refurb-btn-wa:hover { background: #16a34a; }
-.refurb-btn-store {
-  padding: 10px 12px;
+.refurb-btn-buy:hover { background: #6b21a8; }
+.refurb-btn-cart {
+  text-align: center;
+  padding: 10px 10px;
   border-radius: 9px;
-  background: #f1f5f9;
-  color: #0f172a;
-  border: 1px solid #cbd5e1;
+  background: #0f172a;
+  color: #ffffff;
+  border: none;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.refurb-btn-cart:hover { background: #1e293b; }
+.refurb-btn-wa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 11px;
+  border-radius: 9px;
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #86efac;
+  font-weight: 700;
+  font-size: 12.5px;
   text-decoration: none;
 }
+.refurb-btn-wa:hover { background: #bbf7d0; }
+
+/* Empty / Loading State */
+.sync-state-box {
+  grid-column: 1 / -1;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 16px;
+  padding: 36px 24px;
+  text-align: center;
+}
+.sync-state-box h3 { margin: 0 0 8px; color: #0f172a; font-size: 1.2rem; }
+.sync-state-box p { margin: 0 auto 18px; max-width: 540px; color: #475569; font-size: 0.95rem; }
+
+/* Slide-Over Checkout Drawer */
+.cart-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 1100;
+  display: none;
+}
+.cart-backdrop.open { display: block; }
+.cart-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(440px, 100vw);
+  height: 100vh;
+  background: #ffffff;
+  z-index: 1101;
+  box-shadow: -10px 0 35px rgba(15, 23, 42, 0.22);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.28s ease;
+}
+.cart-drawer.open { transform: translateX(0); }
+.cart-drawer-head {
+  background: #0f172a;
+  color: #ffffff;
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.cart-drawer-head h3 { margin: 0; font-size: 1.1rem; }
+.cart-close-btn {
+  background: rgba(255,255,255,0.12);
+  color: #ffffff;
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+}
+.cart-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.cart-item-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px;
+}
+.cart-item-row img {
+  width: 58px;
+  height: 58px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #f8fafc;
+}
+.cart-item-info { flex: 1; min-width: 0; }
+.cart-item-info b { display: block; font-size: 0.92rem; color: #0f172a; }
+.cart-item-info span { font-size: 0.85rem; color: #7e22ce; font-weight: 800; }
+.cart-qty-ctrl { display: flex; align-items: center; gap: 6px; }
+.cart-qty-ctrl button {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  font-weight: 800;
+  cursor: pointer;
+}
+.checkout-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.checkout-box h4 { margin: 0 0 2px; font-size: 0.98rem; color: #0f172a; }
+.checkout-box input, .checkout-box textarea, .checkout-box select {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 0.9rem;
+  font-family: inherit;
+}
+.pay-mode-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pay-mode-opt {
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 9px 10px;
+  background: #ffffff;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f172a;
+}
+.pay-mode-opt.active { border-color: #7e22ce; background: #f5f3ff; color: #581c87; }
+.cart-drawer-foot {
+  border-top: 1px solid #e2e8f0;
+  padding: 14px 20px;
+  background: #ffffff;
+}
+.cart-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 800;
+  font-size: 1.08rem;
+  color: #0f172a;
+  margin-bottom: 10px;
+}
+.rzp-pay-submit {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #7e22ce, #0284c7);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.98rem;
+  cursor: pointer;
+}
+.rzp-pay-submit:disabled { opacity: 0.6; cursor: not-allowed; }
 
 /* 15-Point Quality Check Grid */
 .qc-section { background: #f8fafc; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; padding: 48px 5%; }
@@ -378,9 +570,12 @@ img { max-width: 100%; }
   <nav id="mainNav">
     <a href="index.html#filterRow">All Shop</a>
     <a href="refurbished-laptops-kanpur.html" class="active-page" style="color:#c084fc !important;font-weight:700;">Refurbished Laptops</a>
-    <a href="index.html#business">CCTV &amp; Networking</a>
-    <a href="index.html#website-samples">Website Creation</a>
+    <a href="cctv-networking-kanpur.html">CCTV &amp; Networking</a>
+    <a href="website-creation-kanpur.html">Website Creation</a>
     <a href="#store-visit">Contact</a>
+    <button type="button" class="header-cart-btn" id="openCartBtn">
+      🛒 Cart <span class="cart-count-pill" id="headerCartCount">0</span>
+    </button>
   </nav>
 </header>
 
@@ -395,13 +590,13 @@ img { max-width: 100%; }
       <h1>Refurbished Business Laptops &amp; Desktops in <em>Kanpur.</em></h1>
       <p>Save up to 50% on corporate-grade <strong>HP ProBook, Dell Latitude, and Lenovo ThinkPad</strong> laptops and desktops. Every system is 15-point hardware tested, freshly serviced, and backed by warranty and a proper GST invoice.</p>
       <div style="display:flex;flex-wrap:wrap;gap:12px;">
-        <a class="button primary" href="#refurb-catalogue">Check Available Models ↓</a>
+        <a class="button primary" href="#refurb-catalogue">Buy Live Stock Online ↓</a>
         <a class="button secondary" href="https://wa.me/918400702268?text=Hi%20Hexa%20Computronics,%20mujhe%20Refurbished%20Laptop%20ya%20Desktop%20ke%20available%20models%20aur%20price%20jaanne%20hain." target="_blank" rel="noopener">Ask Stock on WhatsApp ↗</a>
       </div>
       <div class="seo-pill-row">
-        <span class="seo-pill">✓ Grade-A Corporate Condition</span>
+        <span class="seo-pill">✓ Live Admin-Synced Stock</span>
         <span class="seo-pill">✓ Custom RAM &amp; SSD Upgrade</span>
-        <span class="seo-pill">✓ Razorpay EMI Available</span>
+        <span class="seo-pill">✓ Razorpay Online &amp; EMI</span>
         <span class="seo-pill">✓ GST Invoice &amp; Warranty</span>
       </div>
     </div>
@@ -417,14 +612,14 @@ img { max-width: 100%; }
     </div>
   </section>
 
-  <!-- REFURBISHED CATALOGUE -->
+  <!-- ADMIN-SYNCED REFURBISHED CATALOGUE -->
   <section class="refurb-wrap" id="refurb-catalogue">
     <div class="section-heading">
       <div>
         <span class="eyebrow">READY TO DISPATCH &amp; IN-STORE STOCK</span>
-        <h2>Popular Refurbished Configurations<span>.</span></h2>
+        <h2>Available Refurbished Systems<span>.</span></h2>
       </div>
-      <p>Condition: <b>Refurbished (Grade-A)</b> · Custom RAM/SSD upgrades available on request.</p>
+      <p>Live inventory synced from <b>Hexa Admin</b> · Buy online via Razorpay or visit our Kanpur store.</p>
     </div>
 
     <div class="refurb-toolbar">
@@ -436,7 +631,12 @@ img { max-width: 100%; }
       <a class="text-link" href="index.html#filterRow" onclick="localStorage.setItem('hexa_preselect_cat','Refurbished')">Open Full Online Store ↗</a>
     </div>
 
-    <div class="refurb-grid" id="refurbGrid"></div>
+    <div class="refurb-grid" id="refurbGrid">
+      <div class="sync-state-box">
+        <h3>Loading Live Inventory...</h3>
+        <p>Fetching published refurbished laptops and desktops from Hexa Computronics store.</p>
+      </div>
+    </div>
   </section>
 
   <!-- 15-POINT QUALITY CHECK -->
@@ -487,19 +687,19 @@ img { max-width: 100%; }
     </details>
   </section>
 
-  <!-- STORE & ENQUIRY CTA -->
+  <!-- CUSTOM CONFIGURATION / QUOTE ENQUIRY -->
   <section class="contact-section" id="store-visit">
     <div class="contact-copy">
-      <span class="eyebrow light">VISIT OR ORDER ONLINE</span>
+      <span class="eyebrow light">CUSTOM CONFIGURATION &amp; BULK QUOTE</span>
       <h2>Need a custom laptop <em>configuration?</em></h2>
-      <p>Tell us your budget and usage (Office, Tally, Coding, Online Classes, or Bulk Office Setup) and our team will share live photos and exact specs on WhatsApp.</p>
+      <p>Tell us your budget and usage (Office, Tally, Coding, Online Classes, or Bulk Office Setup) and our team will share live photos, custom RAM/SSD quote, and exact specs on WhatsApp.</p>
       <div class="contact-detail"><span>CALL / WHATSAPP</span><a href="tel:8400702268">84007 02268</a><a href="tel:9935529306">99355 29306</a></div>
       <div class="contact-detail"><span>EMAIL</span><a href="mailto:info@hexacomputer.in">info@hexacomputer.in</a></div>
       <div class="contact-detail"><span>STORE ADDRESS</span><b>119/540 New Basant Cinema Building,<br>Gumti No. 5, Kanpur, Uttar Pradesh</b></div>
     </div>
     <form class="enquiry-form" id="refurbEnquiryForm">
-      <h3>Check Live Stock &amp; Price</h3>
-      <p>Get instant callback or WhatsApp reply with live photos and warranty details.</p>
+      <h3>Request Custom Quote &amp; Live Photos</h3>
+      <p>For custom RAM/SSD upgrades or bulk office orders, request a tailored quote.</p>
       <label>Your Name<input id="rName" required maxlength="80" placeholder="Enter your name"></label>
       <label>Phone / WhatsApp Number<input id="rPhone" type="tel" required minlength="10" maxlength="15" placeholder="Enter phone number"></label>
       <label>Requirement
@@ -511,10 +711,44 @@ img { max-width: 100%; }
         </select>
       </label>
       <label>Preferred Brand / Specs<textarea id="rMsg" rows="2" placeholder="e.g. HP or Dell Core i5, 16GB RAM, 512GB SSD..."></textarea></label>
-      <button class="button primary submit-button" type="submit">Get Live Stock on WhatsApp ↗</button>
+      <button class="button primary submit-button" type="submit">Get Custom Quote on WhatsApp ↗</button>
     </form>
   </section>
 </main>
+
+<!-- SLIDE-OVER CART & RAZORPAY CHECKOUT DRAWER -->
+<div class="cart-backdrop" id="cartBackdrop"></div>
+<aside class="cart-drawer" id="cartDrawer" aria-label="Shopping Cart and Checkout">
+  <div class="cart-drawer-head">
+    <h3>🛒 Your Cart &amp; Checkout</h3>
+    <button type="button" class="cart-close-btn" id="closeCartBtn" aria-label="Close cart">×</button>
+  </div>
+  <div class="cart-drawer-body">
+    <div id="cartItemsContainer"></div>
+
+    <form class="checkout-box" id="directCheckoutForm">
+      <h4>Delivery &amp; Payment Details</h4>
+      <input id="chkName" required placeholder="Full Name *">
+      <input id="chkPhone" type="tel" required minlength="10" maxlength="15" placeholder="Mobile / WhatsApp Number *">
+      <input id="chkEmail" type="email" placeholder="Email Address (for GST Invoice)">
+      <textarea id="chkAddress" rows="2" required placeholder="Complete Delivery Address, City &amp; PIN Code *"></textarea>
+      <input id="chkGst" placeholder="GSTIN (Optional - for Business Input Credit)">
+
+      <div style="font-size:12px;font-weight:700;color:#334155;margin-top:2px;">Select Payment Mode:</div>
+      <div class="pay-mode-group">
+        <button type="button" class="pay-mode-opt active" data-mode="online">💳 Pay Online (Razorpay / UPI / EMI)</button>
+        <button type="button" class="pay-mode-opt" data-mode="cod">🚚 Cash on Delivery (COD)</button>
+      </div>
+    </form>
+  </div>
+  <div class="cart-drawer-foot">
+    <div class="cart-total-row">
+      <span>Total Payable (Incl. GST)</span>
+      <span id="cartTotalAmount">₹0</span>
+    </div>
+    <button type="submit" form="directCheckoutForm" class="rzp-pay-submit" id="placeOrderBtn">Proceed to Razorpay Payment ↗</button>
+  </div>
+</aside>
 
 <footer>
   <div class="footer-main">
@@ -529,7 +763,8 @@ img { max-width: 100%; }
     <div class="footer-links" style="margin-top:18px;">
       <a href="index.html">Home</a>
       <a href="refurbished-laptops-kanpur.html">Refurbished Laptops</a>
-      <a href="index.html#website-samples">Website Creation</a>
+      <a href="cctv-networking-kanpur.html">CCTV &amp; Networking</a>
+      <a href="website-creation-kanpur.html">Website Creation</a>
       <a href="terms.html">Terms &amp; Conditions</a>
       <a href="privacy.html">Privacy Policy</a>
       <a href="refund.html">Refund &amp; Cancellation</a>
@@ -548,6 +783,7 @@ img { max-width: 100%; }
   </svg>
 </a>
 
+<script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="supabase-config.js" defer></script>
 <script>
@@ -556,47 +792,20 @@ document.getElementById('menuToggle')?.addEventListener('click', () => {
   document.getElementById('mainNav')?.classList.toggle('open');
 });
 
-const defaultRefurbItems = [
-  {
-    name: 'HP ProBook / EliteBook Refurbished Laptop',
-    brand: 'HP · Grade-A Refurbished',
-    type: 'laptop',
-    price: 18999,
-    specs: 'Intel Core i5 · 8GB RAM · 256GB/512GB NVMe SSD · 14" HD/FHD',
-    warranty: '✓ 15-Point Tested · Seller Warranty + GST Invoice',
-    img: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    name: 'Dell Latitude Corporate Refurbished Laptop',
-    brand: 'Dell · Grade-A Refurbished',
-    type: 'laptop',
-    price: 19999,
-    specs: 'Intel Core i5 · 8GB/16GB RAM · 512GB SSD · Business Build',
-    warranty: '✓ 15-Point Tested · Seller Warranty + GST Invoice',
-    img: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    name: 'Lenovo ThinkPad T/L Series Refurbished Laptop',
-    brand: 'Lenovo · Grade-A Refurbished',
-    type: 'laptop',
-    price: 20499,
-    specs: 'Intel Core i5 · 8GB/16GB RAM · 512GB SSD · Spill-Resistant Keyboard',
-    warranty: '✓ 15-Point Tested · Seller Warranty + GST Invoice',
-    img: 'https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    name: 'Refurbished Business Desktop PC (Tally & Office Ready)',
-    brand: 'HP / Dell / Lenovo · Refurbished',
-    type: 'desktop',
-    price: 13999,
-    specs: 'Intel Core i5 · 8GB RAM · 256GB/512GB SSD · Windows & Office Ready',
-    warranty: '✓ 15-Point Tested · Seller Warranty + GST Invoice',
-    img: 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=800&q=80'
-  }
-];
-
-let refurbList = [...defaultRefurbItems];
+let refurbList = [];
 let activeType = 'all';
+let cart = JSON.parse(localStorage.getItem('hexa_cart') || '[]');
+let selectedPayMode = 'online';
+let supabaseClient = null;
+
+function getSupabase() {
+  if (supabaseClient) return supabaseClient;
+  const key = window.HEXA_SUPABASE_ANON_KEY;
+  if (window.supabase && window.HEXA_SUPABASE_URL && key && !key.includes('PASTE_')) {
+    supabaseClient = window.supabase.createClient(window.HEXA_SUPABASE_URL, key);
+  }
+  return supabaseClient;
+}
 
 function calcEmi(amount) {
   const r = 15 / 12 / 100;
@@ -604,12 +813,119 @@ function calcEmi(amount) {
   return Math.round((amount * r * f) / (f - 1));
 }
 
+function saveCart() {
+  localStorage.setItem('hexa_cart', JSON.stringify(cart));
+  updateCartUI();
+}
+
+function openCartDrawer() {
+  document.getElementById('cartBackdrop')?.classList.add('open');
+  document.getElementById('cartDrawer')?.classList.add('open');
+}
+
+function closeCartDrawer() {
+  document.getElementById('cartBackdrop')?.classList.remove('open');
+  document.getElementById('cartDrawer')?.classList.remove('open');
+}
+
+document.getElementById('openCartBtn')?.addEventListener('click', openCartDrawer);
+document.getElementById('closeCartBtn')?.addEventListener('click', closeCartDrawer);
+document.getElementById('cartBackdrop')?.addEventListener('click', closeCartDrawer);
+
+document.querySelectorAll('.pay-mode-opt').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.pay-mode-opt').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedPayMode = btn.dataset.mode;
+    const submitBtn = document.getElementById('placeOrderBtn');
+    if (submitBtn) {
+      submitBtn.textContent = selectedPayMode === 'online'
+        ? 'Proceed to Razorpay Payment ↗'
+        : 'Confirm COD Order ↗';
+    }
+  });
+});
+
+function addToCart(productId, openDrawerNow = false) {
+  const item = refurbList.find(p => String(p.id) === String(productId));
+  if (!item) return;
+  const existing = cart.find(c => String(c.id) === String(productId));
+  if (existing) {
+    existing.qty = (existing.qty || 1) + 1;
+  } else {
+    cart.push({
+      id: item.id,
+      name: item.name,
+      price: item.price,
+      image: item.img,
+      qty: 1
+    });
+  }
+  saveCart();
+  if (openDrawerNow) openCartDrawer();
+}
+
+function changeCartQty(index, delta) {
+  if (!cart[index]) return;
+  cart[index].qty = (cart[index].qty || 1) + delta;
+  if (cart[index].qty <= 0) cart.splice(index, 1);
+  saveCart();
+}
+
+function updateCartUI() {
+  const totalQty = cart.reduce((sum, i) => sum + (i.qty || 1), 0);
+  const totalAmt = cart.reduce((sum, i) => sum + (Number(i.price || 0) * (i.qty || 1)), 0);
+  const countEl = document.getElementById('headerCartCount');
+  const totalEl = document.getElementById('cartTotalAmount');
+  const listEl = document.getElementById('cartItemsContainer');
+  const submitBtn = document.getElementById('placeOrderBtn');
+
+  if (countEl) countEl.textContent = totalQty;
+  if (totalEl) totalEl.textContent = '₹' + Math.round(totalAmt).toLocaleString('en-IN');
+  if (submitBtn) submitBtn.disabled = cart.length === 0;
+
+  if (!listEl) return;
+  if (!cart.length) {
+    listEl.innerHTML = `<div style="text-align:center;padding:24px 12px;color:#64748b;font-size:0.92rem;">Your cart is empty. Click <b>Buy Now</b> or <b>+ Cart</b> on any refurbished system to checkout.</div>`;
+    return;
+  }
+  listEl.innerHTML = cart.map((c, idx) => `
+    <div class="cart-item-row">
+      <img src="${c.image || 'refurbished-tech.webp'}" alt="${c.name}">
+      <div class="cart-item-info">
+        <b>${c.name}</b>
+        <span>₹${Math.round(c.price).toLocaleString('en-IN')} × ${c.qty}</span>
+      </div>
+      <div class="cart-qty-ctrl">
+        <button type="button" onclick="changeCartQty(${idx}, -1)">−</button>
+        <b>${c.qty}</b>
+        <button type="button" onclick="changeCartQty(${idx}, 1)">+</button>
+      </div>
+    </div>
+  `).join('');
+}
+
 function renderRefurbGrid() {
   const grid = document.getElementById('refurbGrid');
   if (!grid) return;
   const filtered = refurbList.filter(item => activeType === 'all' || item.type === activeType);
+
+  if (!filtered.length) {
+    grid.innerHTML = `
+      <div class="sync-state-box">
+        <h3>No Published Refurbished Items in This Filter Right Now</h3>
+        <p>Only products published in Hexa Admin appear here automatically. Ask on WhatsApp for fresh incoming HP, Dell &amp; Lenovo stock at our Gumti No. 5, Kanpur store.</p>
+        <a class="button primary" href="https://wa.me/918400702268?text=Hi%20Hexa%20Computronics,%20please%20share%20current%20refurbished%20laptop/desktop%20stock." target="_blank" rel="noopener">Check Incoming Stock on WhatsApp ↗</a>
+      </div>
+    `;
+    return;
+  }
+
   grid.innerHTML = filtered.map(item => {
     const priceFmt = '₹' + Math.round(item.price).toLocaleString('en-IN');
+    const mrpHtml = (item.mrp && item.mrp > item.price)
+      ? `<span class="refurb-mrp">₹${Math.round(item.mrp).toLocaleString('en-IN')}</span>`
+      : '';
     const emiFmt = '₹' + calcEmi(item.price).toLocaleString('en-IN');
     const waText = `Hi Hexa Computronics, I am interested in this Refurbished System:\n\n*Model:* ${item.name}\n*Specs:* ${item.specs}\n*Listed Price:* ${priceFmt}\n\nPlease share live photos, warranty and availability.`;
     const waHref = 'https://wa.me/918400702268?text=' + encodeURIComponent(waText);
@@ -625,12 +941,16 @@ function renderRefurbGrid() {
           <p class="refurb-specs">${item.specs}</p>
           <span class="refurb-warranty">${item.warranty}</span>
           <div class="refurb-price-row">
-            <span class="refurb-price">${priceFmt}</span>
+            <div class="refurb-price-group">
+              <span class="refurb-price">${priceFmt}</span>
+              ${mrpHtml}
+            </div>
             <span class="refurb-emi">EMI from ${emiFmt}/mo</span>
           </div>
           <div class="refurb-actions">
-            <a class="refurb-btn-wa" href="${waHref}" target="_blank" rel="noopener">Enquire on WhatsApp ↗</a>
-            <a class="refurb-btn-store" href="index.html#filterRow">Buy Online</a>
+            <button type="button" class="refurb-btn-buy" onclick="addToCart('${item.id}', true)">Buy Now ↗</button>
+            <button type="button" class="refurb-btn-cart" onclick="addToCart('${item.id}', false)">+ Cart</button>
+            <a class="refurb-btn-wa" href="${waHref}" target="_blank" rel="noopener" title="Ask on WhatsApp">WA</a>
           </div>
         </div>
       </article>
@@ -647,48 +967,128 @@ document.querySelectorAll('.refurb-tab').forEach(btn => {
   });
 });
 
-// Merge live Refurbished products from Supabase if published
+// Load ONLY published Refurbished products from Supabase Admin Panel
 window.addEventListener('load', async () => {
+  updateCartUI();
   try {
-    const key = window.HEXA_SUPABASE_ANON_KEY;
-    if (!window.supabase || !window.HEXA_SUPABASE_URL || !key || key.includes('PASTE_')) return;
-    const sb = window.supabase.createClient(window.HEXA_SUPABASE_URL, key);
-    const { data } = await sb
+    const sb = getSupabase();
+    if (!sb) {
+      renderRefurbGrid();
+      return;
+    }
+    const { data, error } = await sb
       .from('products')
-      .select('name,category,selling_price,features,brand,images')
+      .select('id,name,category,selling_price,mrp,features,brand,images')
       .eq('status', 'published')
-      .eq('category', 'Refurbished')
+      .or('category.ilike.%refurb%,name.ilike.%refurb%')
       .order('created_at', { ascending: false });
 
-    if (data && data.length) {
+    if (!error && Array.isArray(data)) {
       refurbList = data.map(p => {
         const lower = (p.name || '').toLowerCase();
         return {
+          id: p.id,
           name: p.name,
           brand: (p.brand || 'Certified') + ' · Refurbished',
-          type: (lower.includes('desktop') || lower.includes('pc') || lower.includes('cpu')) ? 'desktop' : 'laptop',
+          type: (lower.includes('desktop') || lower.includes('pc') || lower.includes('cpu') || lower.includes('monitor')) ? 'desktop' : 'laptop',
           price: Number(p.selling_price || 0),
-          specs: (p.features || []).join(' · ') || '15-Point Tested · SSD & RAM Verified',
+          mrp: Number(p.mrp || 0),
+          specs: Array.isArray(p.features) && p.features.length
+            ? p.features.join(' · ')
+            : '15-Point Tested · SSD & RAM Verified',
           warranty: '✓ 15-Point Tested · Seller Warranty + GST Invoice',
-          img: (p.images || [])[0] || 'refurbished-tech.webp'
+          img: (Array.isArray(p.images) && p.images[0]) ? p.images[0] : 'refurbished-tech.webp'
         };
       });
-      renderRefurbGrid();
     }
   } catch (e) {}
+  renderRefurbGrid();
 });
 
+// Direct Razorpay & COD Order Submission
+document.getElementById('directCheckoutForm')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!cart.length) return;
+
+  const name = document.getElementById('chkName').value.trim();
+  const phone = document.getElementById('chkPhone').value.trim();
+  const email = document.getElementById('chkEmail').value.trim();
+  const address = document.getElementById('chkAddress').value.trim();
+  const gst = document.getElementById('chkGst').value.trim();
+  const totalAmount = cart.reduce((sum, i) => sum + (Number(i.price || 0) * (i.qty || 1)), 0);
+  const itemsSummary = cart.map(i => `${i.name} (x${i.qty}) - ₹${i.price * i.qty}`).join(', ');
+  const orderRef = 'HEXA-' + Date.now().toString().slice(-6);
+
+  async function finalizeOrder(paymentId, paymentStatus) {
+    try {
+      const sb = getSupabase();
+      if (sb) {
+        await sb.from('orders').insert([{
+          order_number: orderRef,
+          customer_name: name,
+          customer_phone: phone,
+          customer_email: email || null,
+          shipping_address: gst ? `${address} | GSTIN: ${gst}` : address,
+          items: cart,
+          total_amount: totalAmount,
+          payment_method: selectedPayMode,
+          payment_status: paymentStatus,
+          razorpay_payment_id: paymentId || null
+        }]);
+      }
+    } catch (err) {}
+
+    const waOrderMsg = `Hello Hexa Computronics, I placed an order on hexacomputer.in:\n\n*Order ID:* ${orderRef}\n*Items:* ${itemsSummary}\n*Total:* ₹${Math.round(totalAmount).toLocaleString('en-IN')}\n*Payment:* ${selectedPayMode === 'online' ? 'Paid Online (' + paymentId + ')' : 'Cash on Delivery (COD)'}\n*Name:* ${name}\n*Phone:* ${phone}\n*Address:* ${address}`;
+    cart = [];
+    saveCart();
+    closeCartDrawer();
+    alert(`Thank you ${name}! Your order (${orderRef}) has been placed.`);
+    window.open('https://wa.me/918400702268?text=' + encodeURIComponent(waOrderMsg), '_blank', 'noopener');
+  }
+
+  if (selectedPayMode === 'online') {
+    const rzpKey = window.HEXA_RAZORPAY_KEY || window.RAZORPAY_KEY_ID || '';
+    if (!rzpKey || rzpKey.includes('YOUR_KEY')) {
+      // Handoff to index.html checkout if Razorpay key is stored in app.js
+      localStorage.setItem('hexa_checkout_customer', JSON.stringify({ name, phone, email, address, gst }));
+      window.location.href = 'index.html?openCart=1';
+      return;
+    }
+    if (typeof window.Razorpay === 'undefined') {
+      alert('Razorpay payment gateway is still loading. Please try again in 2 seconds.');
+      return;
+    }
+    const options = {
+      key: rzpKey,
+      amount: Math.round(totalAmount * 100),
+      currency: 'INR',
+      name: 'Hexa Computronics',
+      description: `Order ${orderRef}`,
+      image: 'https://www.hexacomputer.in/hexalogoamwinnew_2.png',
+      prefill: { name, email, contact: phone },
+      notes: { order_id: orderRef, address },
+      theme: { color: '#7e22ce' },
+      handler: function (response) {
+        finalizeOrder(response.razorpay_payment_id, 'paid');
+      }
+    };
+    const rzp = new window.Razorpay(options);
+    rzp.open();
+  } else {
+    await finalizeOrder(null, 'cod_pending');
+  }
+});
+
+// Services / Custom Quote Enquiry Form
 document.getElementById('refurbEnquiryForm')?.addEventListener('submit', e => {
   e.preventDefault();
   const name = document.getElementById('rName').value.trim();
   const phone = document.getElementById('rPhone').value.trim();
   const type = document.getElementById('rType').value;
   const msg = document.getElementById('rMsg').value.trim();
-  const text = `Hello Hexa Computronics, I am looking for a Refurbished System:\n\nName: ${name}\nPhone: ${phone}\nCategory: ${type}\nPreferred Specs: ${msg || 'Please suggest best available option'}`;
+  const text = `Hello Hexa Computronics, I need a custom Refurbished System quote:\n\nName: ${name}\nPhone: ${phone}\nCategory: ${type}\nPreferred Specs: ${msg || 'Please suggest best available option'}`;
   window.open('https://wa.me/918400702268?text=' + encodeURIComponent(text), '_blank', 'noopener');
 });
-
-renderRefurbGrid();
 </script>
 </body>
 </html>
