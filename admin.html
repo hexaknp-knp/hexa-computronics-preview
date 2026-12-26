@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Hexa Admin | Product &amp; Order Manager</title>
+<title>Hexa Admin | Product, Order &amp; Review Manager</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="admin.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -48,6 +48,19 @@
     font-weight: 800;
     padding: 2px 7px;
     border-radius: 999px;
+  }
+  .tab-badge-amber {
+    background: #d97706;
+    color: #ffffff;
+  }
+  .admin-stats-4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  @media (max-width: 850px) {
+    .admin-stats-4 { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .admin-stats-4 { grid-template-columns: 1fr 1fr; }
   }
   .orders-toolbar {
     display: flex;
@@ -117,6 +130,74 @@
   .st-delivered { background: #bbf7d0; color: #14532d; }
   .st-cancelled { background: #fee2e2; color: #991b1b; }
 
+  /* === REVIEWS MANAGER STYLES === */
+  .rev-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .rev-card.rev-pending { border-left: 5px solid #f59e0b; }
+  .rev-card.rev-approved { border-left: 5px solid #16a34a; }
+  .rev-card.rev-rejected { border-left: 5px solid #ef4444; opacity: 0.8; }
+  .st-pending { background: #fef3c7; color: #92400e; }
+  .st-approved { background: #dcfce7; color: #166534; }
+  .st-rejected { background: #fee2e2; color: #991b1b; }
+  .rev-verified-pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    background: #f3e8ff;
+    color: #6b21a8;
+    margin-left: 6px;
+  }
+  .rev-stars {
+    color: #f59e0b;
+    font-size: 18px;
+    letter-spacing: 2px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .rev-product-chip {
+    display: inline-block;
+    background: #eff6ff;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-top: 6px;
+  }
+  .rev-comment-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #1e293b;
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .rev-hint {
+    font-size: 12px;
+    color: #64748b;
+    margin: 0 0 12px;
+  }
+  .btn-rev-approve { background: #16a34a; color: #ffffff; }
+  .btn-rev-verify { background: #7e22ce; color: #ffffff; }
+  .btn-rev-unverify { background: #e2e8f0; color: #334155; }
+  .btn-rev-reject { background: #fef3c7; color: #92400e; }
+  .btn-rev-check { background: #dbeafe; color: #1e40af; }
+
   .order-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -174,6 +255,7 @@
     transition: opacity 0.2s;
   }
   .ord-btn:hover { opacity: 0.88; }
+  .ord-btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn-wa-cod { background: #f59e0b; color: #0f172a; }
   .btn-wa-msg { background: #16a34a; color: #ffffff; }
   .btn-print { background: #0f172a; color: #ffffff; }
@@ -224,16 +306,19 @@
       <div>
         <span class="eyebrow">HEXA CONTROL CENTER</span>
         <h1>Manage store<span>.</span></h1>
-        <p>Add products, update prices, manage customer orders, COD advances and dispatch slips.</p>
+        <p>Add products, update prices, manage customer orders, COD advances, dispatch slips and product reviews.</p>
       </div>
       <button id="logoutBtn" class="button secondary">Sign out</button>
     </div>
 
-    <!-- NAVIGATION TABS: PRODUCTS vs ORDERS -->
+    <!-- NAVIGATION TABS: PRODUCTS / ORDERS / REVIEWS -->
     <div class="admin-tabs" role="tablist">
       <button type="button" class="admin-tab-btn active" id="tabProductsBtn" onclick="switchAdminTab('products')">📦 Products Manager</button>
       <button type="button" class="admin-tab-btn" id="tabOrdersBtn" onclick="switchAdminTab('orders')">
         🛒 Orders Manager <span id="codPendingBadge" class="tab-badge" hidden>0</span>
+      </button>
+      <button type="button" class="admin-tab-btn" id="tabReviewsBtn" onclick="switchAdminTab('reviews')">
+        ⭐ Reviews Manager <span id="pendingReviewsBadge" class="tab-badge tab-badge-amber" hidden>0</span>
       </button>
     </div>
 
@@ -308,12 +393,12 @@
       </div>
     </div>
 
-    <!-- TAB 2: UPGRADED ORDER MANAGEMENT PANEL -->
+    <!-- TAB 2: ORDER MANAGEMENT PANEL -->
     <div id="ordersTabPanel" hidden>
-      <div class="admin-stats">
+      <div class="admin-stats admin-stats-4">
         <article><small>TOTAL ORDERS</small><b id="statTotalOrders">0</b></article>
-        <article><small>COD PENDING</small><b id="statCodPending" style="color:#d97706;">0</b></article>
-        <article><small>PAID / CONFIRMED</small><b id="statPaidOrders" style="color:#16a34a;">0</b></article>
+        <article><small>COD PENDING</small><b id="statCodPending" style="color:#fbbf24;">0</b></article>
+        <article><small>PAID / CONFIRMED</small><b id="statPaidOrders" style="color:#4ade80;">0</b></article>
         <article><small>TOTAL REVENUE</small><b id="statTotalRevenue">₹0</b></article>
       </div>
 
@@ -340,16 +425,57 @@
         <div id="ordersList" class="orders-list"><p>Loading orders…</p></div>
       </section>
     </div>
+
+    <!-- TAB 3: PRODUCT REVIEWS MANAGER PANEL -->
+    <div id="reviewsTabPanel" hidden>
+      <div class="admin-stats admin-stats-4">
+        <article><small>TOTAL REVIEWS</small><b id="statTotalReviews">0</b></article>
+        <article><small>PENDING APPROVAL</small><b id="statPendingReviews" style="color:#fbbf24;">0</b></article>
+        <article><small>APPROVED (LIVE)</small><b id="statApprovedReviews" style="color:#4ade80;">0</b></article>
+        <article><small>VERIFIED BUYERS</small><b id="statVerifiedReviews" style="color:#c084fc;">0</b></article>
+      </div>
+
+      <section class="admin-panel">
+        <div class="editor-head" style="margin-bottom:10px;">
+          <h2>Product Reviews Moderation</h2>
+          <button id="refreshReviewsBtn" class="text-link" type="button" onclick="loadAdminReviews()">Refresh Reviews ↻</button>
+        </div>
+        <p class="rev-hint">Sirf <b>Approved</b> reviews hi <code>index.html</code> (product popup &amp; homepage section) par live dikhte hain. <b>Verified Buyer</b> badge dene se pehle <b>Check Orders</b> se customer verify kar lein.</p>
+
+        <div class="orders-toolbar">
+          <input type="search" id="reviewSearch" placeholder="Search by product name, reviewer name or review text..." oninput="renderAdminReviews()">
+          <select id="reviewStatusFilter" onchange="renderAdminReviews()">
+            <option value="all">All Statuses</option>
+            <option value="pending">Pending Approval</option>
+            <option value="approved">Approved (Live)</option>
+            <option value="rejected">Rejected / Hidden</option>
+          </select>
+          <select id="reviewRatingFilter" onchange="renderAdminReviews()">
+            <option value="all">All Ratings</option>
+            <option value="5">5 Stars</option>
+            <option value="4">4 Stars</option>
+            <option value="3">3 Stars</option>
+            <option value="low">1–2 Stars</option>
+          </select>
+        </div>
+
+        <div id="reviewsStatusMsg" class="orders-status-msg" role="status"></div>
+        <div id="reviewsList" class="orders-list"><p>Loading reviews…</p></div>
+      </section>
+    </div>
   </section>
 
   <footer class="admin-footer">Hexa Computronics · Kanpur · Admin access only</footer>
 </main>
 
-<!-- SELF-CONTAINED ORDER MANAGEMENT SCRIPT -->
+<!-- SELF-CONTAINED ORDER & REVIEW MANAGEMENT SCRIPT -->
 <script>
 (function() {
   let adminSb = null;
   let allOrders = [];
+  let allReviews = [];
+  let ordersLoaded = false;
+  let reviewsLoaded = false;
   let productLookup = {};
 
   function getAdminSb() {
@@ -364,29 +490,43 @@
   }
 
   function escapeHtml(str) {
-    return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    return String(str == null ? '' : str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function starsStr(n) {
+    const k = Math.max(1, Math.min(5, Number(n) || 5));
+    return '★'.repeat(k) + '☆'.repeat(5 - k);
   }
 
   window.switchAdminTab = function(tab) {
     const prodPanel = document.getElementById('productsTabPanel');
     const ordPanel = document.getElementById('ordersTabPanel');
+    const revPanel = document.getElementById('reviewsTabPanel');
     const prodBtn = document.getElementById('tabProductsBtn');
     const ordBtn = document.getElementById('tabOrdersBtn');
+    const revBtn = document.getElementById('tabReviewsBtn');
 
-    if (tab === 'orders') {
-      prodPanel.hidden = true;
-      ordPanel.hidden = false;
-      prodBtn.classList.remove('active');
-      ordBtn.classList.add('active');
-      loadAdminOrders();
-    } else {
-      prodPanel.hidden = false;
-      ordPanel.hidden = true;
-      prodBtn.classList.add('active');
-      ordBtn.classList.remove('active');
-    }
+    prodPanel.hidden = tab !== 'products';
+    ordPanel.hidden = tab !== 'orders';
+    revPanel.hidden = tab !== 'reviews';
+
+    prodBtn.classList.toggle('active', tab === 'products');
+    ordBtn.classList.toggle('active', tab === 'orders');
+    revBtn.classList.toggle('active', tab === 'reviews');
+
+    if (tab === 'orders') loadAdminOrders();
+    if (tab === 'reviews') loadAdminReviews();
   };
 
+  window.checkReviewerInOrders = function(reviewerName) {
+    const searchEl = document.getElementById('orderSearch');
+    const filterEl = document.getElementById('orderStatusFilter');
+    if (filterEl) filterEl.value = 'all';
+    if (searchEl) searchEl.value = reviewerName || '';
+    window.switchAdminTab('orders');
+  };
+
+  /* ===== ORDERS MANAGER ===== */
   async function buildProductLookup(sb) {
     try {
       const { data } = await sb.from('products').select('id, name, selling_price');
@@ -418,7 +558,6 @@
       await buildProductLookup(sb);
       let { data, error } = await sb.from('orders').select('*').order('created_at', { ascending: false });
       if (error) {
-        // Fallback if created_at column does not exist
         const res2 = await sb.from('orders').select('*').order('id', { ascending: false });
         data = res2.data;
         error = res2.error;
@@ -426,6 +565,7 @@
       if (error) throw error;
 
       allOrders = data || [];
+      ordersLoaded = true;
       updateOrderStats();
       renderAdminOrders();
     } catch (err) {
@@ -471,7 +611,7 @@
       return;
     }
 
-    listEl.innerHTML = filtered.map((o, idx) => {
+    listEl.innerHTML = filtered.map(o => {
       const st = o.status || 'cod_pending';
       const dateStr = o.created_at ? new Date(o.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : 'Recent Order';
       const itemsArr = formatOrderItemsList(o.items);
@@ -604,17 +744,202 @@
     win.document.close();
   };
 
-  // Auto-load orders count once admin signs in and #dashboard becomes visible
+  /* ===== PRODUCT REVIEWS MANAGER ===== */
+  window.loadAdminReviews = async function() {
+    const listEl = document.getElementById('reviewsList');
+    const msgEl = document.getElementById('reviewsStatusMsg');
+    const sb = getAdminSb();
+    if (!sb) return;
+
+    listEl.innerHTML = '<p>Loading reviews…</p>';
+    msgEl.textContent = '';
+
+    try {
+      const { data, error } = await sb
+        .from('product_reviews')
+        .select('id,product_name,reviewer_name,rating,comment,verified_buyer,status,created_at')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      allReviews = data || [];
+      reviewsLoaded = true;
+      updateReviewStats();
+      renderAdminReviews();
+    } catch (err) {
+      listEl.innerHTML = `<p style="color:#dc2626;">Could not load reviews: ${escapeHtml(err.message)} — check ki <code>product_reviews</code> table aur Admin RLS policies Supabase mein run hui hain ya nahi.</p>`;
+    }
+  };
+
+  function updateReviewStats() {
+    const total = allReviews.length;
+    const pending = allReviews.filter(r => r.status === 'pending').length;
+    const approved = allReviews.filter(r => r.status === 'approved').length;
+    const verified = allReviews.filter(r => r.status === 'approved' && r.verified_buyer).length;
+
+    document.getElementById('statTotalReviews').textContent = total;
+    document.getElementById('statPendingReviews').textContent = pending;
+    document.getElementById('statApprovedReviews').textContent = approved;
+    document.getElementById('statVerifiedReviews').textContent = verified;
+
+    const badge = document.getElementById('pendingReviewsBadge');
+    if (pending > 0) {
+      badge.textContent = pending;
+      badge.hidden = false;
+    } else {
+      badge.hidden = true;
+    }
+  }
+
+  window.renderAdminReviews = function() {
+    const listEl = document.getElementById('reviewsList');
+    const q = (document.getElementById('reviewSearch').value || '').trim().toLowerCase();
+    const stFilter = document.getElementById('reviewStatusFilter').value;
+    const rtFilter = document.getElementById('reviewRatingFilter').value;
+
+    const filtered = allReviews.filter(r => {
+      const matchStatus = stFilter === 'all' || r.status === stFilter;
+      const ratingNum = Number(r.rating || 0);
+      const matchRating = rtFilter === 'all' || (rtFilter === 'low' ? ratingNum <= 2 : ratingNum === Number(rtFilter));
+      const hay = `${r.product_name || ''} ${r.reviewer_name || ''} ${r.comment || ''}`.toLowerCase();
+      return matchStatus && matchRating && (!q || hay.includes(q));
+    });
+
+    if (!allReviews.length) {
+      listEl.innerHTML = '<p style="color:#64748b; padding:16px 0;">Abhi koi product review submit nahi hua hai. (Agar Supabase table mein pending reviews hain aur yahan nahi dikh rahe, toh neeche bataye gaye Admin RLS SQL policies ko Supabase SQL Editor mein run karein.)</p>';
+      return;
+    }
+
+    if (!filtered.length) {
+      listEl.innerHTML = '<p style="color:#64748b; padding:16px 0;">No matching reviews found for this filter.</p>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(r => {
+      const st = r.status || 'pending';
+      const isVerified = Boolean(r.verified_buyer);
+      const dateStr = r.created_at ? new Date(r.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : 'Recent';
+      const cardCls = st === 'approved' ? 'rev-approved' : (st === 'rejected' ? 'rev-rejected' : 'rev-pending');
+      const vPill = isVerified ? '<span class="rev-verified-pill">✓ VERIFIED BUYER</span>' : '';
+
+      return `
+      <article class="rev-card ${cardCls}" data-rev-card="${escapeHtml(r.id)}">
+        <div class="order-top">
+          <div>
+            <span class="order-id">${escapeHtml(r.reviewer_name)}</span>
+            <span class="status-pill st-${escapeHtml(st)}">${escapeHtml(st)}</span>
+            ${vPill}
+            <div><span class="rev-product-chip">📦 ${escapeHtml(r.product_name)}</span></div>
+            <span class="order-date">${escapeHtml(dateStr)}</span>
+          </div>
+          <div class="rev-stars" aria-label="${escapeHtml(r.rating)} out of 5 stars">${starsStr(r.rating)}</div>
+        </div>
+
+        <p class="rev-comment-box">${escapeHtml(r.comment)}</p>
+
+        <div class="order-actions">
+          ${st !== 'approved' ? `<button type="button" class="ord-btn btn-rev-approve" data-rev-action="approve" data-rev-id="${escapeHtml(r.id)}">✓ Approve</button>` : ''}
+          ${(st !== 'approved' || !isVerified) ? `<button type="button" class="ord-btn btn-rev-verify" data-rev-action="approve_verify" data-rev-id="${escapeHtml(r.id)}">★ Approve + Verified</button>` : `<button type="button" class="ord-btn btn-rev-unverify" data-rev-action="unverify" data-rev-id="${escapeHtml(r.id)}">Remove Verified</button>`}
+          ${st !== 'rejected' ? `<button type="button" class="ord-btn btn-rev-reject" data-rev-action="reject" data-rev-id="${escapeHtml(r.id)}">✕ Reject / Hide</button>` : ''}
+          <button type="button" class="ord-btn btn-rev-check" data-rev-action="check_orders" data-rev-name="${escapeHtml(r.reviewer_name)}">🔎 Check Orders</button>
+          <button type="button" class="ord-btn btn-del-ord" data-rev-action="delete" data-rev-id="${escapeHtml(r.id)}">🗑️ Delete</button>
+        </div>
+      </article>`;
+    }).join('');
+  };
+
+  async function mutateReview(reviewId, patch, successText) {
+    const msgEl = document.getElementById('reviewsStatusMsg');
+    const sb = getAdminSb();
+    if (!sb) return;
+    msgEl.style.color = '#1e40af';
+    msgEl.textContent = 'Updating review...';
+    try {
+      const { data, error } = await sb
+        .from('product_reviews')
+        .update(patch)
+        .eq('id', reviewId)
+        .select('id,status,verified_buyer')
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error('Update blocked by Supabase RLS policy (Admin policy missing?).');
+
+      const target = allReviews.find(r => String(r.id) === String(reviewId));
+      if (target) Object.assign(target, patch);
+      updateReviewStats();
+      renderAdminReviews();
+      msgEl.style.color = '#15803d';
+      msgEl.textContent = successText;
+    } catch (err) {
+      msgEl.style.color = '#dc2626';
+      msgEl.textContent = '✕ Update failed: ' + err.message;
+    }
+  }
+
+  async function deleteAdminReview(reviewId) {
+    if (!confirm('Kya aap is review ko permanently delete karna chahte hain?')) return;
+    const msgEl = document.getElementById('reviewsStatusMsg');
+    const sb = getAdminSb();
+    if (!sb) return;
+    msgEl.style.color = '#1e40af';
+    msgEl.textContent = 'Deleting review...';
+    try {
+      const { data, error } = await sb
+        .from('product_reviews')
+        .delete()
+        .eq('id', reviewId)
+        .select('id');
+      if (error) throw error;
+      if (!data || !data.length) throw new Error('Delete blocked by Supabase RLS policy (Admin policy missing?).');
+
+      allReviews = allReviews.filter(r => String(r.id) !== String(reviewId));
+      updateReviewStats();
+      renderAdminReviews();
+      msgEl.style.color = '#15803d';
+      msgEl.textContent = '✓ Review deleted.';
+    } catch (err) {
+      msgEl.style.color = '#dc2626';
+      msgEl.textContent = '✕ Delete failed: ' + err.message;
+    }
+  }
+
+  // Event delegation avoids inline-quote XSS bugs with apostrophes in reviewer names
   document.addEventListener('DOMContentLoaded', () => {
-    const dash = document.getElementById('dashboard');
-    if (!dash) return;
-    const observer = new MutationObserver(() => {
-      if (!dash.hidden && allOrders.length === 0) {
-        loadAdminOrders();
+    document.getElementById('reviewsList')?.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-rev-action]');
+      if (!btn) return;
+      const action = btn.dataset.revAction;
+      if (action === 'check_orders') {
+        window.checkReviewerInOrders(btn.dataset.revName || '');
+        return;
+      }
+      const id = btn.dataset.revId;
+      if (!id) return;
+      if (action === 'approve') {
+        mutateReview(id, { status: 'approved' }, '✓ Review approved & live on website.');
+      } else if (action === 'approve_verify') {
+        mutateReview(id, { status: 'approved', verified_buyer: true }, '✓ Review approved as Verified Buyer & live on website.');
+      } else if (action === 'unverify') {
+        mutateReview(id, { verified_buyer: false }, '✓ Verified Buyer badge removed.');
+      } else if (action === 'reject') {
+        mutateReview(id, { status: 'rejected', verified_buyer: false }, '✓ Review rejected / hidden from website.');
+      } else if (action === 'delete') {
+        deleteAdminReview(id);
       }
     });
+
+    // Auto-load orders & pending reviews badge counts once admin signs in and #dashboard opens
+    const dash = document.getElementById('dashboard');
+    if (!dash) return;
+    const bootIfVisible = () => {
+      if (!dash.hidden) {
+        if (!ordersLoaded) loadAdminOrders();
+        if (!reviewsLoaded) loadAdminReviews();
+      }
+    };
+    const observer = new MutationObserver(bootIfVisible);
     observer.observe(dash, { attributes: true, attributeFilter: ['hidden'] });
-    if (!dash.hidden) loadAdminOrders();
+    bootIfVisible();
   });
 })();
 </script>
